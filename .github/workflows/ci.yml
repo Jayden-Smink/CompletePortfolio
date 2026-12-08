@@ -1,0 +1,38 @@
+
+name: Portfolio CI
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  checks:
+    name: Tests en frontend build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v6
+
+      - name: .NET installeren
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Backendtests uitvoeren
+        run: dotnet test Portfolio.slnx --configuration Release
+
+      - name: Node.js installeren
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Frontend dependencies installeren
+        working-directory: frontend
+        run: npm ci
+
+      - name: Frontend bouwen
+        working-directory: frontend
+        run: npm run build
