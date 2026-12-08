@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\backend\Portfolio.csproj" />
+    <ProjectReference Include="..\Portfolio\Portfolio.csproj" />
   </ItemGroup>
 
 </Project>
