@@ -36,22 +36,39 @@ public static class AuthEndpoints
         });
 
         app.MapPost("/login", async (
-            LoginDto loginDto,
-            SignInManager<ApplicationUser> signInManager) =>
-        {
-            var result = await signInManager.PasswordSignInAsync(
-                loginDto.Email,
-                loginDto.Password,
-                isPersistent: false,
-                lockoutOnFailure: false);
+    LoginDto loginDto,
+    SignInManager<ApplicationUser> signInManager,
+    UserManager<ApplicationUser> userManager) =>
+{
+    var result = await signInManager.PasswordSignInAsync(
+        loginDto.Email,
+        loginDto.Password,
+        isPersistent: false,
+        lockoutOnFailure: false);
 
-            if (!result.Succeeded)
-            {
-                return Results.Unauthorized();
-            }
+    if (!result.Succeeded)
+    {
+        return Results.Unauthorized();
+    }
 
-            return Results.Ok("Succesvol ingelogd.");
-        });
+    var user = await userManager.FindByEmailAsync(loginDto.Email);
+
+    if (user == null)
+    {
+        return Results.Unauthorized();
+    }
+
+    var roles = await userManager.GetRolesAsync(user);
+
+    Console.WriteLine($"Gebruiker: {user.Email}");
+    Console.WriteLine($"Rollen: {string.Join(", ", roles)}");
+
+    return Results.Ok(new
+    {
+        Email = user.Email,
+        Roles = roles
+    });
+});
 
     }
 }

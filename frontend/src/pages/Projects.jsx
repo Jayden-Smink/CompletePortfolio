@@ -8,6 +8,39 @@ function Projects() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const [activeFilter, setActiveFilter] = useState('Alle')
+    const userRoles = JSON.parse(
+        localStorage.getItem('userRoles') || '[]'
+    )
+
+    const hasManagementAccess =
+        userRoles.includes('Editor') ||
+        userRoles.includes('Admin')
+
+    async function handleDelete(projectId) {
+        const confirmed = window.confirm(
+            'Weet je zeker dat je dit project wilt verwijderen?'
+        )
+
+        if (!confirmed) {
+            return
+        }
+
+        try {
+            const response = await fetch(`/api/projects/${projectId}`, {
+                method: 'DELETE',
+            })
+
+            if (!response.ok) {
+                throw new Error('Project verwijderen is mislukt.')
+            }
+
+            setProjects((currentProjects) =>
+                currentProjects.filter((project) => project.id !== projectId)
+            )
+        } catch (error) {
+            alert(error.message)
+        }
+    }
 
     useEffect(() => {
         async function loadProjects() {
@@ -25,13 +58,13 @@ function Projects() {
     }, [])
 
     const filteredProjects =
-            activeFilter === 'Alle'
-                ? projects
-                : projects.filter((project) =>
-                    project.categorie
-                        .toLowerCase()
-                        .includes(activeFilter.toLowerCase())
-                )
+        activeFilter === 'Alle'
+            ? projects
+            : projects.filter((project) =>
+                project.categorie
+                    .toLowerCase()
+                    .includes(activeFilter.toLowerCase())
+            )
 
     if (loading) {
         return <p>Projecten laden...</p>
@@ -81,8 +114,20 @@ function Projects() {
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
-                                Bekijk project →
-                            </a>
+                                Bekijk project
+                            </a><br></br>
+
+                            {hasManagementAccess && (
+                                <>
+                                    <Link className="project-link" to={`/projects/edit/${project.id}`}>
+                                        Bewerken
+                                    </Link>
+                                    <br></br>
+                                    <button className="project-link" type="button" onClick={() => handleDelete(project.id)}>
+                                        Verwijderen
+                                    </button>
+                                </>
+                            )}
                         </div>
                     </article>
                 ))}

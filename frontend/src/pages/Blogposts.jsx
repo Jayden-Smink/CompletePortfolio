@@ -9,6 +9,14 @@ function Blogposts() {
     const [error, setError] = useState('')
     const [expandedPosts, setExpandedPosts] = useState([])
 
+    const userRoles = JSON.parse(
+        localStorage.getItem('userRoles') || '[]'
+    )
+
+    const hasManagementAccess =
+        userRoles.includes('Editor') ||
+        userRoles.includes('Admin')
+
     useEffect(() => {
         async function loadBlogposts() {
             try {
@@ -30,6 +38,32 @@ function Blogposts() {
                 ? current.filter((postId) => postId !== id)
                 : [...current, id]
         )
+    }
+
+    async function handleDelete(postId) {
+        const confirmed = window.confirm(
+            'Weet je zeker dat je dit blogbericht wilt verwijderen?'
+        )
+
+        if (!confirmed) {
+            return
+        }
+
+        try {
+            const response = await fetch(`/api/blogposts/${postId}`, {
+                method: 'DELETE',
+            })
+
+            if (!response.ok) {
+                throw new Error('Blogbericht verwijderen is mislukt.')
+            }
+
+            setBlogposts((currentBlogposts) =>
+                currentBlogposts.filter((post) => post.id !== postId)
+            )
+        } catch (error) {
+            alert(error.message)
+        }
     }
 
     if (loading) {
@@ -75,6 +109,25 @@ function Blogposts() {
                                     <h2>
                                         <Link to={`/blogposts/${post.id}`}>{post.titel}</Link>
                                     </h2>
+
+                                    {hasManagementAccess && (
+                                        <>
+                                            <Link
+                                                className="project-link"
+                                                to={`/blogposts/edit/${post.id}`}
+                                            >
+                                                Bewerken
+                                            </Link>
+                                            <br></br>
+                                            <button
+                                                className="project-link"
+                                                type="button"
+                                                onClick={() => handleDelete(post.id)}
+                                            >
+                                                Verwijderen
+                                            </button>
+                                        </>
+                                    )}
                                 </div>
 
                                 <button
