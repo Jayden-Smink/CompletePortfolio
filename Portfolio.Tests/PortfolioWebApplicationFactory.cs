@@ -8,8 +8,9 @@ using Microsoft.EntityFrameworkCore;
 public class PortfolioWebApplicationFactory
     : WebApplicationFactory<Program>
 {
-    private const string TestConnectionString =
-        "Server=JaydenSmink\\SQLEXPRESS02;Database=PortfolioTestDb;Trusted_Connection=True;TrustServerCertificate=True;";
+    private static readonly string TestConnectionString =
+    Environment.GetEnvironmentVariable("TEST_CONNECTION_STRING")
+    ?? "Server=JaydenSmink\\SQLEXPRESS02;Database=PortfolioTestDb;Trusted_Connection=True;TrustServerCertificate=True;";
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
