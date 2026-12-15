@@ -1,0 +1,31 @@
+server {
+    listen 80;
+    server_name localhost;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Alle API-verkeer (ook register, login en logout) gaat naar de backend
+    location /api/ {
+        # Adres van de backend: lokaal http://backend:8080, op Azure de https-URL
+        proxy_pass ${BACKEND_URL};
+        proxy_http_version 1.1;
+
+        # Hostnaam van de backend meesturen, zodat Azure het verkeer naar de juiste Container App stuurt
+        proxy_set_header Host ${BACKEND_HOST};
+
+        # Hostnaam meesturen bij de TLS-verbinding, nodig voor https naar de backend op Azure
+        proxy_ssl_server_name on;
+
+        # IP-adres van de bezoeker en het oorspronkelijke protocol doorgeven aan de backend
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Alle andere routes zijn React-pagina's: bestaat het bestand niet, dan index.html teruggeven
+    # Zo werkt het verversen van bijvoorbeeld /blogposts/5 of /login
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

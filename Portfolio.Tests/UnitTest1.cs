@@ -64,7 +64,7 @@ public class ApiTests : IClassFixture<PortfolioWebApplicationFactory>
 
         // Gast registreren
         var registerResponse = await _client.PostAsJsonAsync(
-            "/register",
+            "/api/auth/register",
             new
             {
                 Email = "gast@test.nl",
@@ -92,7 +92,7 @@ public class ApiTests : IClassFixture<PortfolioWebApplicationFactory>
 
         // Gast inloggen
         var loginResponse = await _client.PostAsJsonAsync(
-            "/login",
+            "/api/auth/login",
             new
             {
                 Email = "gast@test.nl",
@@ -138,7 +138,7 @@ public class ApiTests : IClassFixture<PortfolioWebApplicationFactory>
 
         // Inloggen als Editor
         var loginResponse = await _client.PostAsJsonAsync(
-            "/login",
+            "/api/auth/login",
             new
             {
                 Email = "editor@test.nl",
@@ -242,7 +242,7 @@ public class ApiTests : IClassFixture<PortfolioWebApplicationFactory>
 
         // Inloggen als Admin
         var loginResponse = await _client.PostAsJsonAsync(
-            "/login",
+            "/api/auth/login",
             new
             {
                 Email = "admin@test.nl",
@@ -305,7 +305,7 @@ public class ApiTests : IClassFixture<PortfolioWebApplicationFactory>
         Assert.True(roleResult.Succeeded);
 
         var loginResponse = await _client.PostAsJsonAsync(
-            "/login",
+            "/api/auth/login",
             new
             {
                 Email = "invalidproject@test.nl",
@@ -350,7 +350,7 @@ public class ApiTests : IClassFixture<PortfolioWebApplicationFactory>
 
         // Inloggen als Editor
         var loginResponse = await _client.PostAsJsonAsync(
-            "/login",
+            "/api/auth/login",
             new
             {
                 Email = "editorblog@test.nl",
@@ -462,7 +462,7 @@ public class ApiTests : IClassFixture<PortfolioWebApplicationFactory>
         Assert.True(roleResult.Succeeded);
 
         var loginResponse = await _client.PostAsJsonAsync(
-            "/login",
+            "/api/auth/login",
             new
             {
                 Email = "unknownid@test.nl",

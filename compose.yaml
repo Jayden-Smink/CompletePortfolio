@@ -37,6 +37,9 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: portfolio-frontend
+    environment:
+     BACKEND_URL: http://backend:8080
+     BACKEND_HOST: backend
     ports:
       - "5173:80"
     depends_on:

@@ -29,7 +29,15 @@ function Navbar() {
     }
   }, [])
 
-  function handleLogout() {
+  async function handleLogout() {
+    try {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+      })
+    } catch (error) {
+      console.error('Uitloggen bij de server is mislukt.', error)
+    }
+
     localStorage.removeItem('userEmail')
     localStorage.removeItem('userRoles')
 

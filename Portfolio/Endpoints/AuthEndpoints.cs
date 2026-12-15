@@ -7,7 +7,7 @@ public static class AuthEndpoints
     public static void MapAuthEndpoints(this IEndpointRouteBuilder app)
     {
 
-        app.MapPost("/register", async (
+        app.MapPost("/api/auth/register", async (
             RegisterDto registerDto,
             UserManager<ApplicationUser> userManager) =>
         {
@@ -35,7 +35,7 @@ public static class AuthEndpoints
             return Results.Ok("Account succesvol aangemaakt.");
         });
 
-        app.MapPost("/login", async (
+        app.MapPost("/api/auth/login", async (
     LoginDto loginDto,
     SignInManager<ApplicationUser> signInManager,
     UserManager<ApplicationUser> userManager) =>
@@ -69,6 +69,13 @@ public static class AuthEndpoints
         Roles = roles
     });
 });
+
+        app.MapPost("/api/auth/logout", async (
+            SignInManager<ApplicationUser> signInManager) =>
+        {
+            await signInManager.SignOutAsync();
+            return Results.Ok("Uitgelogd.");
+        });
 
     }
 }
