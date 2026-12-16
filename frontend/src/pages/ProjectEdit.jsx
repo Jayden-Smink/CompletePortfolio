@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { getCsrfToken } from '../api/csrf'
 
 function ProjectEdit() {
     const { id } = useParams()
@@ -62,6 +63,7 @@ function ProjectEdit() {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': await getCsrfToken(),
                 },
                 body: JSON.stringify({
                     Titel: formData.titel,

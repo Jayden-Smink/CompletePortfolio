@@ -1,6 +1,7 @@
 
 import { NavLink } from 'react-router-dom'
 import { useState, useEffect } from 'react'
+import { getCsrfToken } from '../api/csrf'
 
 function Navbar() {
   const [userEmail, setUserEmail] = useState(
@@ -31,8 +32,11 @@ function Navbar() {
 
   async function handleLogout() {
     try {
-      await fetch('/api/auth/logout', {
+            await fetch('/api/auth/logout', {
         method: 'POST',
+        headers: {
+          'X-CSRF-TOKEN': await getCsrfToken(),
+        },
       })
     } catch (error) {
       console.error('Uitloggen bij de server is mislukt.', error)

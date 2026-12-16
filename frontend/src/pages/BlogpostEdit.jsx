@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { getCsrfToken } from '../api/csrf'
 
 function BlogpostEdit() {
     const { id } = useParams()
@@ -56,7 +57,8 @@ function BlogpostEdit() {
             const response = await fetch(`/api/blogposts/${id}`, {
                 method: 'PUT',
                 headers: {
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': await getCsrfToken(),
                 },
                 body: JSON.stringify({
                     Titel: formData.titel,

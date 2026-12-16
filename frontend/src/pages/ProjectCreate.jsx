@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { getCsrfToken } from '../api/csrf'
 
 function ProjectCreate() {
   const [formData, setFormData] = useState({
@@ -31,8 +32,9 @@ function ProjectCreate() {
     try {
       const response = await fetch('/api/projects', {
         method: 'POST',
-        headers: {
+                headers: {
           'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': await getCsrfToken(),
         },
         body: JSON.stringify({
           Titel: formData.titel,

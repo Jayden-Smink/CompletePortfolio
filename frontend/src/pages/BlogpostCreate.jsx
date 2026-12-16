@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { getCsrfToken } from '../api/csrf'
 
 function BlogpostCreate() {
   const [formData, setFormData] = useState({
@@ -31,6 +32,7 @@ function BlogpostCreate() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': await getCsrfToken(),
         },
         body: JSON.stringify({
           Titel: formData.titel,

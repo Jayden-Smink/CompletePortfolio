@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { getBlogposts } from '../api/blogposts'
 import { Link } from 'react-router-dom'
+import { getCsrfToken } from '../api/csrf'
 
 function Blogposts() {
     const [blogposts, setBlogposts] = useState([])
@@ -52,6 +53,9 @@ function Blogposts() {
         try {
             const response = await fetch(`/api/blogposts/${postId}`, {
                 method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': await getCsrfToken(),
+                },
             })
 
             if (!response.ok) {

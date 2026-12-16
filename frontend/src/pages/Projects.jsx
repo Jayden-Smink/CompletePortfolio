@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { getProjects } from '../api/projects'
 import { Link } from 'react-router-dom'
+import { getCsrfToken } from '../api/csrf'
 
 function Projects() {
     const [projects, setProjects] = useState([])
@@ -28,6 +29,9 @@ function Projects() {
         try {
             const response = await fetch(`/api/projects/${projectId}`, {
                 method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': await getCsrfToken(),
+                },
             })
 
             if (!response.ok) {

@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Portfolio.Models;
+using Microsoft.AspNetCore.Mvc.Testing;
 
 public class ApiTests : IClassFixture<PortfolioWebApplicationFactory>
 {
@@ -13,8 +14,23 @@ public class ApiTests : IClassFixture<PortfolioWebApplicationFactory>
     public ApiTests(PortfolioWebApplicationFactory factory)
     {
         _factory = factory;
-        _client = factory.CreateClient();
+        _client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost")
+        });
     }
+
+    // Haalt een CSRF-token op (na het inloggen) en stuurt het daarna
+    // automatisch mee bij elk verzoek, net als de React-frontend doet.
+    private async Task AddCsrfTokenAsync()
+    {
+        var response = await _client.GetFromJsonAsync<CsrfResponse>("/api/security/csrf");
+
+        _client.DefaultRequestHeaders.Remove("X-CSRF-TOKEN");
+        _client.DefaultRequestHeaders.Add("X-CSRF-TOKEN", response!.Token);
+    }
+
+    private record CsrfResponse(string Token);
 
     [Fact]
     public async Task GetProjects_ReturnsOk()
@@ -100,6 +116,7 @@ public class ApiTests : IClassFixture<PortfolioWebApplicationFactory>
             });
 
         Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+        await AddCsrfTokenAsync();
 
         // Gast mag projecten bekijken
         var getResponse = await _client.GetAsync("/api/projects");
@@ -146,6 +163,7 @@ public class ApiTests : IClassFixture<PortfolioWebApplicationFactory>
             });
 
         Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+        await AddCsrfTokenAsync();
 
         // Project aanmaken
         var project = new
@@ -250,6 +268,7 @@ public class ApiTests : IClassFixture<PortfolioWebApplicationFactory>
             });
 
         Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+        await AddCsrfTokenAsync();
 
         // Act
         var response = await _client.PostAsJsonAsync(
@@ -313,6 +332,7 @@ public class ApiTests : IClassFixture<PortfolioWebApplicationFactory>
             });
 
         Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+        await AddCsrfTokenAsync();
 
         // Act: ongeldige JSON versturen
         var response = await _client.PostAsync(
@@ -358,6 +378,7 @@ public class ApiTests : IClassFixture<PortfolioWebApplicationFactory>
             });
 
         Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+        await AddCsrfTokenAsync();
 
         // Blogpost aanmaken
         var blogpost = new
@@ -470,6 +491,7 @@ public class ApiTests : IClassFixture<PortfolioWebApplicationFactory>
             });
 
         Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+        await AddCsrfTokenAsync();
 
         // Act & Assert: onbekend project aanpassen
         var updateProjectResponse = await _client.PutAsJsonAsync(

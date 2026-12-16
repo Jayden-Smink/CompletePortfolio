@@ -78,5 +78,6 @@ public static class AuthEndpoints
         });
 
     }
+    
 }
 
